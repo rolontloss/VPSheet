@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h1 class="h4 mb-3">Deployment &amp; Default Settings</h1>
+        <form method="post">
+          <input type="hidden" name="action" value="update_settings">
+          <div class="mb-3">
+            <label for="organization_name" class="form-label">Organization name</label>
+            <input type="text" class="form-control" id="organization_name" name="organization_name" value="{{ settings.organization_name }}" required>
+            <div class="form-text">Shown in the workstation header and exported CSV files.</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Default break type</label>
+            <select class="form-select" name="default_break_type">
+              <option value="paid" {% if settings.default_break_type == 'paid' %}selected{% endif %}>Paid</option>
+              <option value="unpaid" {% if settings.default_break_type != 'paid' %}selected{% endif %}>Unpaid</option>
+            </select>
+            <div class="form-text">Defines whether newly created breaks subtract from total work hours.</div>
+          </div>
+          <div class="border-top pt-3 mt-4">
+            <h2 class="h5">Optional enterprise SSO</h2>
+            <p class="text-muted small">Configure these fields when you are ready to connect to your identity provider. Leave disabled to continue using shared badge/PIN logins.</p>
+            <div class="form-check form-switch mb-3">
+              <input class="form-check-input" type="checkbox" role="switch" id="sso_enabled" name="sso_enabled" {% if settings.sso_enabled == 'true' %}checked{% endif %}>
+              <label class="form-check-label" for="sso_enabled">Enable SSO</label>
+            </div>
+            <div class="mb-3">
+              <label for="sso_provider_name" class="form-label">Provider name</label>
+              <input type="text" class="form-control" id="sso_provider_name" name="sso_provider_name" value="{{ settings.sso_provider_name }}" placeholder="Example: Okta, Azure AD">
+            </div>
+            <div class="mb-3">
+              <label for="sso_metadata_url" class="form-label">Metadata URL</label>
+              <input type="url" class="form-control" id="sso_metadata_url" name="sso_metadata_url" value="{{ settings.sso_metadata_url }}" placeholder="https://idp.example.com/metadata.xml">
+            </div>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="sso_client_id" class="form-label">Client ID</label>
+                <input type="text" class="form-control" id="sso_client_id" name="sso_client_id" value="{{ settings.sso_client_id }}">
+              </div>
+              <div class="col-md-6">
+                <label for="sso_client_secret" class="form-label">Client secret</label>
+                <input type="text" class="form-control" id="sso_client_secret" name="sso_client_secret" value="{{ settings.sso_client_secret }}">
+              </div>
+            </div>
+          </div>
+          <div class="d-grid mt-4">
+            <button type="submit" class="btn btn-primary">Save settings</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h2 class="h5">Job catalog</h2>
+        <p class="text-muted small">Add common jobs here so they are available to everyone using the workstation. Jobs cannot be removed if time has already been tracked against them.</p>
+        <ul class="list-group list-group-flush mb-3">
+          {% for job in jobs %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <span>{{ job.label }}</span>
+            <form method="post" class="ms-2" onsubmit="return confirm('Remove this job? This cannot be undone.');">
+              <input type="hidden" name="action" value="delete_job">
+              <input type="hidden" name="job_id" value="{{ job.id }}">
+              <button type="submit" class="btn btn-outline-danger btn-sm" {% if job.segments %}disabled title="Job already in use"{% endif %}>Delete</button>
+            </form>
+          </li>
+          {% else %}
+          <li class="list-group-item text-muted">No jobs configured yet.</li>
+          {% endfor %}
+        </ul>
+        <form method="post" class="row g-2 align-items-end">
+          <input type="hidden" name="action" value="add_job">
+          <div class="col-8">
+            <label for="job_label" class="form-label">New job label</label>
+            <input type="text" class="form-control" id="job_label" name="job_label" placeholder="Job name" required>
+          </div>
+          <div class="col-4 d-grid">
+            <button type="submit" class="btn btn-success">Add</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="alert alert-info small">
+      <h3 class="h6">Deployment tips</h3>
+      <ul class="mb-0">
+        <li>Set <code>SECRET_KEY</code> and <code>ADMIN_PASSWORD</code> environment variables before running in production.</li>
+        <li>Use <code>PORT</code> and <code>DATABASE_URL</code> (SQLAlchemy URI) to point the app at your preferred infrastructure.</li>
+        <li>CSV exports automatically reflect the break rules set above.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h2 class="card-title h4 mb-3">Workstation Login</h2>
+        <form method="post" action="{{ url_for('login') }}" class="mb-4">
+          <div class="mb-3">
+            <label for="badge" class="form-label">Badge or PIN</label>
+            <input type="text" id="badge" name="badge" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label for="name" class="form-label">Name (required for new users)</label>
+            <input type="text" id="name" name="name" class="form-control">
+          </div>
+          <button type="submit" class="btn btn-primary w-100">Log In</button>
+        </form>
+        {% if sso_enabled %}
+        <div class="alert alert-info small" role="alert">
+          {% if sso_provider_name %}
+          Single sign-on via {{ sso_provider_name }} is configured. Use the admin console to finalize the connection or continue with badge/PIN logins until rollout.
+          {% else %}
+          Single sign-on is enabled. Coordinate with your administrator to complete the identity provider setup.
+          {% endif %}
+        </div>
+        {% endif %}
+        {% if users %}
+        <h3 class="h6 text-muted">Demo Badges</h3>
+        <ul class="list-unstyled small">
+          {% for user in users %}
+          <li>{{ user.name }} &mdash; {{ user.badge }}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
