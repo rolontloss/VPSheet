@@ -1,0 +1,15 @@
+body {
+  min-height: 100vh;
+}
+
+.btn-lg {
+  font-size: 1.1rem;
+}
+
+.card {
+  border: none;
+}
+
+.card .card-body {
+  padding: 2rem;
+}

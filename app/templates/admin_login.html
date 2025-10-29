@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h1 class="h4 mb-3 text-center">Administrator Login</h1>
+        <p class="text-muted small">Use the shared administrator password to access deployment and SSO settings. The default password is <code>track-admin</code>; override it with the <code>ADMIN_PASSWORD</code> environment variable for production.</p>
+        <form method="post">
+          <div class="mb-3">
+            <label for="password" class="form-label">Password</label>
+            <input type="password" class="form-control" id="password" name="password" required>
+          </div>
+          <div class="d-grid">
+            <button type="submit" class="btn btn-primary">Sign In</button>
+          </div>
+        </form>
+        <div class="text-center mt-3">
+          <a href="{{ url_for('index') }}" class="small">Back to the time tracker</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
